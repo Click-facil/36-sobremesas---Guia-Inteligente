@@ -1,0 +1,21 @@
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Scripts temporários
+*.py
+*.sh
+
+# Variáveis de ambiente
+.env
+.env.*
+
+# Logs
+*.log
