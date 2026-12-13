@@ -105,8 +105,11 @@
     .includes{list-style:none;padding:0;margin:22px 0;display:grid;gap:12px}
     .includes li{display:flex;gap:10px;line-height:1.5;font-size:.97rem}
     .includes li:before{content:"✓";flex:0 0 24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#eaf7ee;color:#16733a;font-weight:900;font-size:.85rem}
-    .price{font-family:Georgia,serif;font-size:clamp(2.2rem,5vw,3.4rem);color:var(--navy);margin:8px 0}
-    .price-note{color:var(--muted);line-height:1.55;font-size:.95rem}
+    .price-block{margin:16px 0 6px}
+    .price-from{font-size:.95rem;color:var(--muted);margin:0 0 4px}
+    .price-from s{color:#b0b8c9}
+    .price{font-family:Georgia,serif;font-size:clamp(2.6rem,6vw,3.8rem);font-weight:900;background:linear-gradient(135deg,#c47f0a,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:0;line-height:1.1}
+    .price-note{color:var(--muted);line-height:1.55;font-size:.92rem;margin-top:6px}
     .bumps{display:none;margin-top:22px;border-top:1px dashed var(--line);padding-top:20px}
     .bumps.show{display:block}
     .bump{display:flex;gap:14px;align-items:flex-start;background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
@@ -277,8 +280,11 @@
             <li>Ingredientes e modo de preparo numerado</li>
             <li>Material digital para celular, tablet ou computador</li>
           </ul>
-          <div class="price" id="priceLabel"></div>
-          <p class="price-note" id="priceNote"></p>
+          <div class="price-block">
+            <p class="price-from">De <s>R$ 37,90</s> por apenas</p>
+            <div class="price" id="priceLabel"></div>
+            <p class="price-note" id="priceNote"></p>
+          </div>
           <p style="margin:24px 0 0"><a class="btn" id="checkoutBtn" href="https://pay.cakto.com.br/hkve5o7_1456800" rel="noopener">Quero acessar as 36 receitas →</a></p>
           <p class="price-note" id="guaranteeNote"></p>
         </div>
@@ -320,7 +326,7 @@
   <script>
     const CONFIG = {
       priceLabel: "R$ 19,90",
-      priceNote: "Pagamento único no Pix ou cartão. Total de R$ 19,90 no checkout.",
+      priceNote: "Pagamento único no Pix ou cartão.",
       checkoutUrl: "https://pay.cakto.com.br/hkve5o7_1456800",
       guaranteeNote: "",
       orderBumps: []
