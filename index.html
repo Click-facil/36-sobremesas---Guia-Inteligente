@@ -196,7 +196,7 @@
             <span class="badge">Foto em cada receita</span>
             <span class="badge">Passo a passo detalhado</span>
           </div>
-          <a class="btn" href="#oferta">Quero ver as 36 receitas →</a>
+          <a class="btn" href="#receitas">Quero ver as 36 receitas →</a>
           <p class="micro">Material digital para consultar no celular, tablet ou computador.</p>
         </div>
         <div class="book-scene" aria-label="Capa do ebook 36 Sobremesas">
@@ -328,6 +328,7 @@
         <h2>Escolha uma receita e comece pelo passo a passo</h2>
         <p>Tenha 36 sobremesas reunidas em um ebook organizado, com foto, rendimento, tempo, dificuldade, ingredientes e preparo.</p>
         <a class="btn" href="https://pay.cakto.com.br/hkve5o7_1456800" rel="noopener">Quero as 36 receitas →</a>
+        <p style="margin-top:16px;opacity:.85">R$ 19,90 · pagamento único no Pix ou cartão · garantia de 7 dias</p>
       </div>
     </section>
   </main>
@@ -347,9 +348,9 @@
   <script>
     const CONFIG = {
       priceLabel: "R$ 19,90",
-      priceNote: "",
+      priceNote: "Pagamento único no Pix ou cartão. Acesso enviado para o seu e-mail e WhatsApp após a confirmação do pagamento.",
       checkoutUrl: "https://pay.cakto.com.br/hkve5o7_1456800",
-      guaranteeNote: "",
+      guaranteeNote: "Garantia de 7 dias: se não for para você, peça o reembolso em até 7 dias após a compra.",
       orderBumps: []
     };
 
@@ -434,7 +435,8 @@
       ["O que cada receita traz?","Cada receita traz foto, rendimento, tempo, dificuldade, ingredientes e modo de preparo numerado."],
       ["Preciso preparar todas as receitas?","Não. Você escolhe a sobremesa que combina com o momento, confere rendimento e tempo e prepara uma de cada vez."],
       ["Serve para quem está começando?","Sim. As receitas são organizadas com passo a passo e dados principais no início de cada página para facilitar a escolha e o preparo."],
-      ["Como recebo o acesso?","Após a confirmação do pagamento, você recebe o link de acesso no e-mail cadastrado no checkout."]
+      ["Como recebo o acesso?","Após a confirmação do pagamento, você recebe o acesso no e-mail e no WhatsApp cadastrados no checkout. No Pix, a confirmação costuma ser em minutos."],
+      ["E se eu não gostar?","Você tem 7 dias de garantia a partir da compra. Se não for para você, peça o reembolso dentro desse prazo."]
     ];
     document.getElementById("faq").innerHTML = faqs.map(([q,a]) => `
       <article class="faq-item">
