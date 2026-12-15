@@ -191,6 +191,17 @@
     .checkout-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
     .checkout-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#0f1e3d;font:600 15px system-ui,sans-serif}
     body.checkout-open{overflow:hidden}
+    /* Retenção própria (oferta especial ao fechar o checkout) */
+    .retention-modal{position:fixed;inset:0;width:100vw;height:100dvh;z-index:10000;display:none;background:rgba(10,18,40,.78);align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+    .retention-modal.open{display:flex}
+    .retention-box{position:relative;background:#fffdf7;color:#0f1e3d;width:100%;max-width:420px;max-height:calc(100dvh - 32px);overflow:auto;border-radius:18px;padding:22px 20px 18px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.45);box-sizing:border-box;font-family:system-ui,sans-serif}
+    .retention-close{position:absolute;top:6px;right:6px;background:transparent;border:0;color:#0f1e3d;font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px}
+    .retention-cover{width:150px;max-width:55%;height:auto;border-radius:10px;box-shadow:0 10px 28px rgba(15,30,61,.28);margin:2px auto 14px;display:block}
+    .retention-box h2{margin:0 0 10px;font-size:24px;line-height:1.2}
+    .retention-box p{margin:0 0 14px;font-size:15px;line-height:1.45}
+    .retention-price{font-size:34px;font-weight:800;line-height:1;margin:4px 0 12px}
+    .retention-accept{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:#0b6856;color:#fff;font:700 17px system-ui,sans-serif;cursor:pointer;padding:14px 16px}
+    .retention-decline{display:block;width:100%;min-height:44px;border:0;background:transparent;color:#5b657a;font:500 14px system-ui,sans-serif;cursor:pointer;margin-top:6px;text-decoration:underline}
 </style>
 
 
@@ -508,21 +519,36 @@
       </div>
     </div>
   </div>
+  <div class="retention-modal" id="retentionModal" role="dialog" aria-modal="true" aria-label="Oferta especial" hidden>
+    <div class="retention-box">
+      <button class="retention-close" id="retentionClose" aria-label="Fechar">×</button>
+      <img class="retention-cover" id="retentionCover" alt="Capa do ebook 36 Sobremesas Especial de Natal">
+      <h2>Temos uma oferta especial para você!</h2>
+      <p>Leve as 36 receitas de Natal na travessa, docinhos e tortas, com foto, rendimento, tempo e passo a passo.</p>
+      <div class="retention-price">R$ 14,90</div>
+      <p>Pagamento único no Pix ou cartão, acesso direto no seu e-mail e garantia de 7 dias.</p>
+      <button class="retention-accept" id="retentionAccept">Quero por R$ 14,90</button>
+      <button class="retention-decline" id="retentionDecline">Não, obrigada</button>
+    </div>
+  </div>
   <script>
     (function(){
       var modal=document.getElementById("checkoutModal"),frame=document.getElementById("checkoutFrame"),
-          loading=document.getElementById("checkoutLoading"),fallback=document.getElementById("checkoutFallback");
-      function checkoutUrl(){
-        var base=(window.CONFIG&&CONFIG.checkoutUrl)||"https://pay.cakto.com.br/hkve5o7_1456800";
+          loading=document.getElementById("checkoutLoading"),fallback=document.getElementById("checkoutFallback"),
+          retention=document.getElementById("retentionModal");
+      var DISCOUNT_URL="https://pay.cakto.com.br/bqyfxax";
+      var currentOffer="main",retentionShown=false;
+      try{retentionShown=sessionStorage.getItem("retencaoSobremesasMostrada")==="1";}catch(err){}
+      function checkoutUrl(base){
+        base=base||(window.CONFIG&&CONFIG.checkoutUrl)||"https://pay.cakto.com.br/hkve5o7_1456800";
         var u=new URL(base),page=new URLSearchParams(location.search);
         page.forEach(function(v,k){if(!u.searchParams.has(k))u.searchParams.set(k,v);});
         return u.toString();
       }
       var scrollY=0;
-      function openCheckout(e){
-        e.preventDefault();
+      function openCheckoutWith(base){
         if(modal.classList.contains("open"))return;
-        var url=checkoutUrl();
+        var url=checkoutUrl(base);
         fallback.href=url;loading.style.display="flex";
         scrollY=window.scrollY;
         modal.hidden=false;modal.classList.add("open");document.body.classList.add("checkout-open");
@@ -530,20 +556,56 @@
         if(frame.src!==url)frame.src=url;else loading.style.display="none";
         if(window.fbq)fbq("trackCustom","ClicouBotaoCompra");
       }
+      function openCheckout(e){e.preventDefault();currentOffer="main";openCheckoutWith();}
+      function showRetention(){
+        if(retentionShown)return;
+        retentionShown=true;
+        try{sessionStorage.setItem("retencaoSobremesasMostrada","1");}catch(err){}
+        var cover=document.querySelector('img[alt^="Capa do ebook 36 Sobremesas"]');
+        var img=document.getElementById("retentionCover");
+        if(cover&&img&&!img.src)img.src=cover.src;
+        retention.hidden=false;retention.classList.add("open");document.body.classList.add("checkout-open");
+        try{history.pushState({retentionPopup:true},"",location.href);}catch(err){}
+      }
+      function doCloseRetention(){
+        if(!retention.classList.contains("open"))return;
+        retention.classList.remove("open");retention.hidden=true;document.body.classList.remove("checkout-open");
+        window.scrollTo(0,scrollY);
+      }
+      function closeRetention(){
+        if(history.state&&history.state.retentionPopup){history.back();}
+        else{doCloseRetention();}
+      }
       function doCloseCheckout(){
         if(!modal.classList.contains("open"))return;
         modal.classList.remove("open");modal.hidden=true;document.body.classList.remove("checkout-open");
         window.scrollTo(0,scrollY);
+        if(currentOffer==="main")showRetention();
       }
       function closeCheckout(){
         if(history.state&&history.state.checkoutPopup){history.back();}
         else{doCloseCheckout();}
       }
-      window.addEventListener("popstate",doCloseCheckout);
+      window.addEventListener("popstate",function(){
+        if(retention.classList.contains("open"))doCloseRetention();
+        else doCloseCheckout();
+      });
       frame.addEventListener("load",function(){loading.style.display="none";});
       document.getElementById("checkoutClose").addEventListener("click",closeCheckout);
       modal.addEventListener("click",function(e){if(e.target===modal)closeCheckout();});
-      document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCheckout();});
+      document.getElementById("retentionClose").addEventListener("click",closeRetention);
+      document.getElementById("retentionDecline").addEventListener("click",closeRetention);
+      retention.addEventListener("click",function(e){if(e.target===retention)closeRetention();});
+      document.getElementById("retentionAccept").addEventListener("click",function(){
+        doCloseRetention();
+        currentOffer="discount";
+        openCheckoutWith(DISCOUNT_URL);
+      });
+      document.addEventListener("keydown",function(e){
+        if(e.key!=="Escape")return;
+        if(retention.classList.contains("open"))closeRetention();
+        else closeCheckout();
+      });
       document.querySelectorAll('a[href*="pay.cakto.com.br"]').forEach(function(a){
         if(a.id!=="checkoutFallback")a.addEventListener("click",openCheckout);
       });
