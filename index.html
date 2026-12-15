@@ -176,7 +176,22 @@
     }
 
 
-  </style>
+  
+    /* Checkout em popup */
+    .checkout-modal{position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999;display:none;background:rgba(10,18,40,.72)}
+    .checkout-modal.open{display:block}
+    .checkout-modal-box{position:absolute;inset:0;width:100%;height:100%;background:#fff;display:flex;flex-direction:column}
+    @media(max-width:767px){.checkout-modal{width:100vw;height:100dvh}.checkout-modal-box{inset:0;width:100vw;height:100dvh;max-width:none;margin:0;border-radius:0;box-shadow:none}}
+    @media(min-width:768px){.checkout-modal-box{inset:24px;max-width:560px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.45)}}
+    .checkout-modal-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:#0f1e3d;color:#fff;font:600 14px/1.3 system-ui,sans-serif}
+    .checkout-modal-bar a{color:#f5c86b;font-weight:600}
+    .checkout-close{background:transparent;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:6px 10px;min-width:44px;min-height:44px}
+    .checkout-notice{padding:8px 14px;background:#fff7e6;color:#0f1e3d;border-bottom:1px solid #f0dfba;font:500 13px/1.35 system-ui,sans-serif;text-align:center}
+    .checkout-frame-wrap{position:relative;flex:1;min-height:0}
+    .checkout-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
+    .checkout-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#0f1e3d;font:600 15px system-ui,sans-serif}
+    body.checkout-open{overflow:hidden}
+</style>
 
 
  
@@ -477,6 +492,62 @@
     document.getElementById("closeLightbox").addEventListener("click", closeLightbox);
     lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLightbox(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+  </script>
+
+  <div class="checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-label="Finalizar compra" hidden>
+    <div class="checkout-modal-box">
+      <div class="checkout-modal-bar">
+        <span>Finalizar compra com segurança</span>
+        <span><a id="checkoutFallback" href="https://pay.cakto.com.br/hkve5o7_1456800" target="_blank" rel="noopener">Abrir em nova aba</a>
+        <button class="checkout-close" id="checkoutClose" aria-label="Fechar">×</button></span>
+      </div>
+      <div class="checkout-notice">Receba tudo direto no seu e-mail. Não recebeu? Entra em contato com a gente que enviamos.</div>
+      <div class="checkout-frame-wrap">
+        <div class="checkout-loading" id="checkoutLoading">Carregando checkout seguro…</div>
+        <iframe class="checkout-frame" id="checkoutFrame" title="Checkout" allow="payment *; clipboard-write"></iframe>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var modal=document.getElementById("checkoutModal"),frame=document.getElementById("checkoutFrame"),
+          loading=document.getElementById("checkoutLoading"),fallback=document.getElementById("checkoutFallback");
+      function checkoutUrl(){
+        var base=(window.CONFIG&&CONFIG.checkoutUrl)||"https://pay.cakto.com.br/hkve5o7_1456800";
+        var u=new URL(base),page=new URLSearchParams(location.search);
+        page.forEach(function(v,k){if(!u.searchParams.has(k))u.searchParams.set(k,v);});
+        return u.toString();
+      }
+      var scrollY=0;
+      function openCheckout(e){
+        e.preventDefault();
+        if(modal.classList.contains("open"))return;
+        var url=checkoutUrl();
+        fallback.href=url;loading.style.display="flex";
+        scrollY=window.scrollY;
+        modal.hidden=false;modal.classList.add("open");document.body.classList.add("checkout-open");
+        try{history.pushState({checkoutPopup:true},"",location.href);}catch(err){}
+        if(frame.src!==url)frame.src=url;else loading.style.display="none";
+        if(window.fbq)fbq("trackCustom","ClicouBotaoCompra");
+      }
+      function doCloseCheckout(){
+        if(!modal.classList.contains("open"))return;
+        modal.classList.remove("open");modal.hidden=true;document.body.classList.remove("checkout-open");
+        window.scrollTo(0,scrollY);
+      }
+      function closeCheckout(){
+        if(history.state&&history.state.checkoutPopup){history.back();}
+        else{doCloseCheckout();}
+      }
+      window.addEventListener("popstate",doCloseCheckout);
+      frame.addEventListener("load",function(){loading.style.display="none";});
+      document.getElementById("checkoutClose").addEventListener("click",closeCheckout);
+      modal.addEventListener("click",function(e){if(e.target===modal)closeCheckout();});
+      document.addEventListener("keydown",function(e){if(e.key==="Escape")closeCheckout();});
+      document.querySelectorAll('a[href*="pay.cakto.com.br"]').forEach(function(a){
+        if(a.id!=="checkoutFallback")a.addEventListener("click",openCheckout);
+      });
+    })();
   </script>
 </body>
 </html>
